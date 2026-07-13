@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life OS — Build the life you want</title>
+<style>
+  /* ============ THEMES ============ */
+  :root{
+    --radius:16px;
+    --shadow:0 4px 24px rgba(0,0,0,.10);
+    --shadow-lg:0 12px 40px rgba(0,0,0,.16);
+    --font:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  }
+  body[data-theme="sunrise"]{
+    --bg:#fff7f0; --bg2:#ffedd9; --card:#ffffff; --text:#2b2018; --muted:#9b8574;
+    --accent:#ff6b35; --accent2:#f7418f; --border:#f3e2d1;
+    --grad:linear-gradient(135deg,#ff6b35,#f7418f);
+    --nav-bg:rgba(255,255,255,.72); --chip:#fff1e6;
+  }
+  body[data-theme="ocean"]{
+    --bg:#f0f7ff; --bg2:#dcecfb; --card:#ffffff; --text:#122438; --muted:#6b8299;
+    --accent:#0ea5e9; --accent2:#6366f1; --border:#dbe8f5;
+    --grad:linear-gradient(135deg,#0ea5e9,#6366f1);
+    --nav-bg:rgba(255,255,255,.72); --chip:#e6f3fd;
+  }
+  body[data-theme="forest"]{
+    --bg:#f2faf3; --bg2:#dff1e2; --card:#ffffff; --text:#1a2b1e; --muted:#6f8a76;
+    --accent:#16a34a; --accent2:#84cc16; --border:#dcedde;
+    --grad:linear-gradient(135deg,#16a34a,#84cc16);
+    --nav-bg:rgba(255,255,255,.72); --chip:#e7f6e9;
+  }
+  body[data-theme="neon"]{
+    --bg:#0b0b12; --bg2:#14141f; --card:#171725; --text:#f1f0ff; --muted:#8a87a8;
+    --accent:#a855f7; --accent2:#22d3ee; --border:#262538;
+    --grad:linear-gradient(135deg,#a855f7,#22d3ee);
+    --nav-bg:rgba(23,23,37,.8); --chip:#221f36;
+    --shadow:0 4px 24px rgba(0,0,0,.45); --shadow-lg:0 12px 40px rgba(0,0,0,.6);
+  }
+  body[data-theme="midnight"]{
+    --bg:#0d1420; --bg2:#131d2e; --card:#16233a; --text:#e8eef7; --muted:#7e93ad;
+    --accent:#38bdf8; --accent2:#f472b6; --border:#233450;
+    --grad:linear-gradient(135deg,#38bdf8,#f472b6);
+    --nav-bg:rgba(22,35,58,.8); --chip:#1b2b45;
+    --shadow:0 4px 24px rgba(0,0,0,.45); --shadow-lg:0 12px 40px rgba(0,0,0,.6);
+  }
+  body[data-theme="paper"]{
+    --bg:#fafafa; --bg2:#f0f0f0; --card:#ffffff; --text:#1f2937; --muted:#8b93a1;
+    --accent:#111827; --accent2:#6b7280; --border:#e8e8ec;
+    --grad:linear-gradient(135deg,#111827,#4b5563);
+    --nav-bg:rgba(255,255,255,.8); --chip:#f3f4f6;
+  }
+  /* HARD themes — the color takes over the whole page */
+  body[data-theme="red"]{
+    --bg:#8f0000; --bg2:#6b0000; --card:#9e0e0e; --text:#ffffff; --muted:#ffb8b8;
+    --accent:#ffffff; --accent2:#ffd9d9; --border:#bf3b3b;
+    --grad:linear-gradient(135deg,#ffffff,#ffc9c9);
+    --nav-bg:rgba(112,0,0,.88); --chip:#7c0808;
+    --shadow:0 4px 24px rgba(60,0,0,.5); --shadow-lg:0 12px 40px rgba(60,0,0,.7);
+  }
+  body[data-theme="blue"]{
+    --bg:#001880; --bg2:#001059; --card:#1226a3; --text:#ffffff; --muted:#b3c0ff;
+    --accent:#ffffff; --accent2:#c7d2ff; --border:#3e52c4;
+    --grad:linear-gradient(135deg,#ffffff,#c7d2ff);
+    --nav-bg:rgba(0,16,89,.88); --chip:#0c1c86;
+    --shadow:0 4px 24px rgba(0,0,60,.5); --shadow-lg:0 12px 40px rgba(0,0,60,.7);
+  }
+  body[data-theme="orange"]{
+    --bg:#a34000; --bg2:#7d3100; --card:#b34a04; --text:#ffffff; --muted:#ffd9b3;
+    --accent:#ffffff; --accent2:#ffe3c4; --border:#d97a30;
+    --grad:linear-gradient(135deg,#ffffff,#ffdcb8);
+    --nav-bg:rgba(122,48,0,.88); --chip:#963c02;
+    --shadow:0 4px 24px rgba(60,25,0,.5); --shadow-lg:0 12px 40px rgba(60,25,0,.7);
+  }
+  /* white/light gradients need dark text on buttons and filled elements */
+  body[data-theme="red"] .btn:not(.danger),body[data-theme="red"] .nav-item.active,
+  body[data-theme="red"] .quote,body[data-theme="red"] .check.on,body[data-theme="red"] .hday.on{color:#8f0000}
+  body[data-theme="blue"] .btn:not(.danger),body[data-theme="blue"] .nav-item.active,
+  body[data-theme="blue"] .quote,body[data-theme="blue"] .check.on,body[data-theme="blue"] .hday.on{color:#001880}
+  body[data-theme="orange"] .btn:not(.danger),body[data-theme="orange"] .nav-item.active,
+  body[data-theme="orange"] .quote,body[data-theme="orange"] .check.on,body[data-theme="orange"] .hday.on{color:#a34000}
+  body[data-theme="black"]{
+    --bg:#000000; --bg2:#0b0b0b; --card:#111111; --text:#ffffff; --muted:#8f8f8f;
+    --accent:#ffffff; --accent2:#bfbfbf; --border:#262626;
+    --grad:linear-gradient(135deg,#ffffff,#c8c8c8);
+    --nav-bg:rgba(14,14,14,.85); --chip:#1d1d1d;
+    --shadow:0 4px 24px rgba(0,0,0,.6); --shadow-lg:0 12px 40px rgba(0,0,0,.8);
+  }
+  body[data-theme="black"] .btn:not(.danger),body[data-theme="black"] .nav-item.active,
+  body[data-theme="black"] .quote,body[data-theme="black"] .check.on,body[data-theme="black"] .hday.on{color:#000}
+  body[data-theme="white"]{
+    --bg:#ffffff; --bg2:#f4f4f4; --card:#ffffff; --text:#000000; --muted:#7a7a7a;
+    --accent:#000000; --accent2:#333333; --border:#e2e2e2;
+    --grad:linear-gradient(135deg,#000000,#2e2e2e);
+    --nav-bg:rgba(255,255,255,.85); --chip:#f1f1f1;
+  }
+  /* LIVE themes — animated worlds, not just colors */
+  body[data-theme="cyber"]{
+    --bg:#0a0016; --bg2:#12002b; --card:#170b32; --text:#f4ecff; --muted:#9d8fc7;
+    --accent:#ff2bd6; --accent2:#00e5ff; --border:#3a2566;
+    --grad:linear-gradient(135deg,#ff2bd6,#00e5ff);
+    --nav-bg:rgba(18,0,43,.82); --chip:#1f1140;
+    --shadow:0 4px 24px rgba(255,43,214,.15); --shadow-lg:0 12px 40px rgba(0,229,255,.2);
+  }
+  body[data-theme="cyber"] .btn:not(.danger){box-shadow:0 0 16px rgba(255,43,214,.5);animation:neonPulse 2.4s ease-in-out infinite}
+  body[data-theme="cyber"] .tab.active::after{box-shadow:0 0 12px var(--accent)}
+  body[data-theme="cyber"] .grad-text{text-shadow:0 0 26px rgba(255,43,214,.5)}
+  @keyframes neonPulse{0%,100%{box-shadow:0 0 12px rgba(255,43,214,.45)}50%{box-shadow:0 0 24px rgba(0,229,255,.6)}}
+  body[data-theme="matrix"]{
+    --bg:#000600; --bg2:#001200; --card:#02160a; --text:#c9ffd6; --muted:#4f9a63;
+    --accent:#00ff41; --accent2:#00b32e; --border:#0b3a1c;
+    --grad:linear-gradient(135deg,#00ff41,#008f2c);
+    --nav-bg:rgba(0,10,2,.85); --chip:#03210f;
+    --shadow:0 4px 24px rgba(0,255,65,.1); --shadow-lg:0 12px 40px rgba(0,255,65,.16);
+  }
+  body[data-theme="matrix"] .btn:not(.danger),body[data-theme="matrix"] .quote,
+  body[data-theme="matrix"] .check.on,body[data-theme="matrix"] .hday.on,body[data-theme="matrix"] .msg.me{color:#001b06}
+  body[data-theme="matrix"] .grad-text{text-shadow:0 0 22px rgba(0,255,65,.55)}
+  body[data-theme="galaxy"]{
+    --bg:#050514; --bg2:#0a0a26; --card:#101035; --text:#eeeaff; --muted:#8f8ac2;
+    --accent:#8b7bff; --accent2:#ff6bd6; --border:#2b2a5e;
+    --grad:linear-gradient(135deg,#8b7bff,#ff6bd6);
+    --nav-bg:rgba(8,8,30,.82); --chip:#181848;
+    --shadow:0 4px 24px rgba(139,123,255,.14); --shadow-lg:0 12px 40px rgba(255,107,214,.18);
+  }
+  body[data-theme="galaxy"] .grad-text{text-shadow:0 0 24px rgba(139,123,255,.5)}
+  canvas#bgfx{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+  /* ============ BASE ============ */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font); background:var(--bg); color:var(--text);
+    transition:background .4s,color .4s; overflow-x:hidden;
+  }
+  .blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.35;z-index:0;pointer-events:none;animation:float 16s ease-in-out infinite alternate}
+  .blob.b1{width:420px;height:420px;background:var(--accent);top:-120px;right:-100px}
+  .blob.b2{width:360px;height:360px;background:var(--accent2);bottom:-120px;left:-80px;animation-delay:-8s}
+  @keyframes float{from{transform:translateY(0) scale(1)}to{transform:translateY(50px) scale(1.12)}}
+
+  .app{display:flex;flex-direction:column;min-height:100vh;position:relative;z-index:1}
+
+  /* ============ TOP BAR — chrome-style windows ============ */
+  .topbar{
+    position:sticky;top:0;z-index:50;display:flex;align-items:flex-end;gap:10px;
+    padding:10px 16px 0;background:var(--nav-bg);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .brand{display:flex;align-items:center;gap:8px;padding-bottom:9px;flex-shrink:0}
+  .brand .mark{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;font-size:15px;color:#fff;box-shadow:var(--shadow)}
+  .brand h1{font-size:15px;letter-spacing:-.3px}
+  .tabs{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;flex:1;scrollbar-width:thin}
+  .tab{
+    display:flex;align-items:center;gap:7px;padding:9px 13px;border-radius:12px 12px 0 0;cursor:pointer;
+    font-size:13.5px;font-weight:600;color:var(--muted);border:1px solid transparent;border-bottom:none;
+    white-space:nowrap;user-select:none;transition:.15s;position:relative;flex-shrink:0;
+  }
+  .tab:hover{background:var(--chip);color:var(--text)}
+  .tab.active{background:var(--bg);color:var(--text);border-color:var(--border)}
+  .tab.active::after{content:'';position:absolute;left:12%;right:12%;top:0;height:3px;border-radius:0 0 4px 4px;background:var(--grad)}
+  .tab .tclose{border:none;background:none;color:var(--muted);cursor:pointer;font-size:11.5px;padding:2px 5px;border-radius:6px;opacity:0;transition:.12s;line-height:1}
+  .tab:hover .tclose{opacity:.85}
+  .tab .tclose:hover{background:var(--chip);color:#ef4444;opacity:1}
+  .tab-add{
+    flex-shrink:0;width:31px;height:31px;margin-bottom:7px;border-radius:10px;border:1.5px dashed var(--border);
+    background:none;color:var(--muted);font-size:16px;cursor:pointer;transition:.15s;font-family:var(--font);
+  }
+  .tab-add:hover{border-color:var(--accent);color:var(--accent);transform:scale(1.08)}
+  .gear{flex-shrink:0;margin-bottom:7px;width:31px;height:31px;border-radius:10px;border:1px solid var(--border);background:var(--card);cursor:pointer;font-size:14px;transition:.15s}
+  .gear:hover{transform:rotate(25deg)}
+  .mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}
+  .mod-card{display:flex;align-items:center;gap:10px;padding:12px 13px;border-radius:12px;border:2px solid var(--border);cursor:pointer;transition:.13s;user-select:none}
+  .mod-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .mod-card .me{font-size:21px}
+  .mod-card .mn{font-weight:700;font-size:13.5px}
+  .mod-card .md{font-size:11px;color:var(--muted);margin-top:1px}
+
+  /* ============ MAIN ============ */
+  .main{flex:1;padding:34px 44px 90px;max-width:1060px;margin:0 auto;width:100%}
+  .view-head{margin-bottom:26px}
+  .view-head h2{font-size:30px;letter-spacing:-.6px}
+  .view-head .sub{color:var(--muted);margin-top:5px;font-size:14.5px}
+  .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s}
+  .card.lift:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+  .grid{display:grid;gap:16px}
+  .grid.c2{grid-template-columns:1fr 1fr}
+  .grid.c4{grid-template-columns:repeat(4,1fr)}
+
+  .stat .big{font-size:30px;font-weight:700;letter-spacing:-1px}
+  .stat .lbl{color:var(--muted);font-size:12.5px;margin-top:3px}
+  .stat .ico{font-size:20px;margin-bottom:8px}
+
+  .quote{background:var(--grad);color:#fff;border:none;position:relative;overflow:hidden}
+  .quote p{font-size:17px;font-weight:600;line-height:1.5;position:relative;z-index:1}
+  .quote .who{font-size:12.5px;opacity:.85;margin-top:8px;font-weight:400}
+  .quote::after{content:'"';position:absolute;right:18px;top:-30px;font-size:140px;opacity:.15;font-family:Georgia,serif}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:11px;border:none;cursor:pointer;
+    font-family:var(--font);font-size:13.5px;font-weight:600;background:var(--grad);color:#fff;box-shadow:var(--shadow);transition:.15s;
+  }
+  .btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .btn.ghost{background:var(--chip);color:var(--text);box-shadow:none;border:1px solid var(--border)}
+  .btn.sm{padding:6px 11px;font-size:12.5px;border-radius:9px}
+  .btn.danger{background:#ef4444}
+  input[type=text],textarea,select{
+    width:100%;padding:11px 13px;border-radius:11px;border:1.5px solid var(--border);background:var(--bg);
+    color:var(--text);font-family:var(--font);font-size:14px;outline:none;transition:border .15s;
+  }
+  input[type=text]:focus,textarea:focus{border-color:var(--accent)}
+  textarea{resize:vertical;min-height:76px}
+  label.f{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:14px 0 6px}
+
+  .row{display:flex;align-items:center;gap:11px;padding:11px 8px;border-bottom:1px solid var(--border)}
+  .row:last-child{border-bottom:none}
+  .row .txt{flex:1;font-size:14.5px}
+  .row.done .txt{text-decoration:line-through;color:var(--muted)}
+  .check{
+    width:22px;height:22px;border-radius:8px;border:2px solid var(--border);cursor:pointer;flex-shrink:0;
+    display:grid;place-items:center;font-size:13px;color:#fff;transition:.15s;background:transparent;
+  }
+  .check:hover{border-color:var(--accent)}
+  .check.on{background:var(--grad);border-color:transparent}
+  .tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--chip);color:var(--muted);white-space:nowrap}
+  .x{opacity:0;border:none;background:none;color:var(--muted);cursor:pointer;font-size:15px;padding:3px 6px;border-radius:7px;transition:.15s}
+  .row:hover .x,.goal:hover .x,.habit-card:hover .x{opacity:.7}
+  .x:hover{opacity:1 !important;background:var(--chip);color:#ef4444}
+
+  .pbar{height:9px;border-radius:99px;background:var(--chip);overflow:hidden}
+  .pbar>div{height:100%;border-radius:99px;background:var(--grad);transition:width .5s cubic-bezier(.22,1,.36,1)}
+
+  .goal{border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:13px;background:var(--card)}
+  .goal.done{opacity:.62}
+  .goal h4{font-size:16px;margin-bottom:3px}
+  .goal .why{color:var(--muted);font-size:13px;margin-bottom:10px}
+  .goal .ms{margin-top:10px}
+  .goal .pct{font-size:12px;font-weight:700;color:var(--accent)}
+
+  .habit-card{display:flex;align-items:center;gap:14px;padding:15px 18px}
+  .habit-card .emoji{font-size:26px}
+  .habit-card .name{font-weight:600;font-size:15px}
+  .habit-card .streak{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .habit-card .days{display:flex;gap:5px;margin-left:auto}
+  .hday{width:26px;height:26px;border-radius:8px;background:var(--chip);border:1px solid var(--border);cursor:pointer;display:grid;place-items:center;font-size:9.5px;color:var(--muted);transition:.15s}
+  .hday.on{background:var(--grad);color:#fff;border-color:transparent;font-weight:700}
+  .hday.today{outline:2px solid var(--accent);outline-offset:1px}
+
+  .jentry{padding:15px 0;border-bottom:1px solid var(--border)}
+  .jentry:last-child{border:none}
+  .jentry .jd{font-size:11.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.8px}
+  .jentry p{margin-top:6px;font-size:14.5px;line-height:1.6;white-space:pre-wrap}
+  .win{display:flex;gap:9px;align-items:baseline;padding:8px 0;font-size:14px}
+  .win .wd{font-size:11px;color:var(--muted);white-space:nowrap}
+
+  .pick-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .epick{width:40px;height:40px;border-radius:11px;background:var(--chip);border:2px solid transparent;font-size:19px;cursor:pointer;display:grid;place-items:center;transition:.12s}
+  .epick:hover{transform:scale(1.12)}
+  .epick.sel{border-color:var(--accent);background:var(--bg)}
+  .cpick{width:30px;height:30px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:.12s}
+  .cpick:hover{transform:scale(1.15)}
+  .cpick.sel{border-color:var(--text)}
+  .theme-card{border:2px solid var(--border);border-radius:14px;padding:14px;cursor:pointer;text-align:center;transition:.15s;background:var(--card)}
+  .theme-card:hover{transform:translateY(-2px)}
+  .theme-card.sel{border-color:var(--accent);box-shadow:var(--shadow)}
+  .theme-card .swatch{height:44px;border-radius:9px;margin-bottom:9px;border:1px solid var(--border)}
+  .theme-card .tn{font-size:12.5px;font-weight:600}
+
+  .overlay{position:fixed;inset:0;background:rgba(10,8,14,.55);backdrop-filter:blur(5px);display:grid;place-items:center;z-index:100;padding:18px;animation:fadeIn .2s}
+  .modal{background:var(--card);border-radius:20px;padding:28px;max-width:480px;width:100%;box-shadow:var(--shadow-lg);border:1px solid var(--border);max-height:88vh;overflow-y:auto;animation:pop .25s cubic-bezier(.22,1.4,.36,1)}
+  .modal h3{font-size:20px;margin-bottom:4px;letter-spacing:-.3px}
+  .modal .msub{color:var(--muted);font-size:13.5px}
+  .modal .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
+  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+  .ob{max-width:560px}
+  .ob .hero{font-size:34px;letter-spacing:-1px;line-height:1.15;margin-bottom:8px}
+  .ob-areas{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}
+  .ob-area{display:flex;align-items:center;gap:9px;padding:11px 13px;border-radius:12px;border:2px solid var(--border);cursor:pointer;font-size:14px;font-weight:600;transition:.13s;user-select:none}
+  .ob-area:hover{border-color:var(--accent)}
+  .ob-area.sel{border-color:var(--accent);background:var(--chip)}
+
+  .empty{text-align:center;padding:36px 18px;color:var(--muted)}
+  .empty .big-e{font-size:42px;margin-bottom:10px}
+  .inline-add{display:flex;gap:9px;margin-top:13px}
+  .inline-add input{flex:1}
+  .sec-title{display:flex;align-items:center;justify-content:space-between;margin:26px 0 13px}
+  .sec-title h3{font-size:17.5px;letter-spacing:-.2px}
+  .fab-note{position:fixed;bottom:22px;right:26px;z-index:5}
+  canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:200}
+  .toast{
+    position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--text);color:var(--bg);
+    padding:11px 20px;border-radius:99px;font-size:13.5px;font-weight:600;z-index:210;transition:transform .3s cubic-bezier(.22,1.4,.36,1);box-shadow:var(--shadow-lg);
+  }
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .menu-btn{display:none}
+
+  .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:13px}
+  .vcard{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:var(--card);box-shadow:var(--shadow);transition:.15s}
+  .vcard:hover{transform:scale(1.025)}
+  .vcard img{width:100%;height:175px;object-fit:cover;display:block}
+  .vcard .cap{padding:9px 11px;font-size:12.5px;font-weight:600}
+  .vcard .vx{position:absolute;top:7px;right:7px;border:none;background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:4px 8px;cursor:pointer;opacity:0;transition:.15s;font-size:12px}
+  .vcard:hover .vx{opacity:1}
+
+  .chat-box{display:flex;flex-direction:column;gap:11px;max-height:56vh;overflow-y:auto;padding:6px 2px 12px}
+  .msg{max-width:82%;padding:11px 15px;border-radius:16px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
+  .msg.me{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:5px}
+  .msg.ai{align-self:flex-start;background:var(--chip);border:1px solid var(--border);border-bottom-left-radius:5px}
+  .msg.think{align-self:flex-start;color:var(--muted);font-size:13px;background:none;border:none;animation:pulse 1.2s infinite}
+  @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+  body[data-theme="red"] .msg.me{color:#8f0000}
+  body[data-theme="blue"] .msg.me{color:#001880}
+  body[data-theme="orange"] .msg.me{color:#a34000}
+  body[data-theme="black"] .msg.me{color:#000}
+
+  @media(max-width:860px){
+    .brand h1{display:none}
+    .main{padding:22px 18px 80px}
+    .grid.c4{grid-template-columns:1fr 1fr}
+    .grid.c2{grid-template-columns:1fr}
+    .habit-card .days .hday:nth-child(-n+3){display:none}
+    .mod-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body data-theme="red">
+  <canvas id="bgfx"></canvas>
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="app">
+    <header class="topbar" id="topbar"></header>
+    <main class="main" id="view"></main>
+  </div>
+  <div id="modal-root"></div>
+  <canvas id="confetti"></canvas>
+  <div class="toast" id="toast"></div>
+<script>
+'use strict';
+/* ================= STATE ================= */
+const THEMES = [
+  {id:'red',     name:'Hard Red',   g:'linear-gradient(135deg,#e60000,#8f0000)'},
+  {id:'black',   name:'Black',      g:'linear-gradient(135deg,#000000,#3a3a3a)'},
+  {id:'blue',    name:'Hard Blue',  g:'linear-gradient(135deg,#0033e6,#001880)'},
+  {id:'orange',  name:'Hard Orange',g:'linear-gradient(135deg,#ff6600,#a34000)'},
+  {id:'white',   name:'White',      g:'linear-gradient(135deg,#ffffff,#d9d9d9)'},
+  {id:'cyber',   name:'⚡ Cyberpunk',g:'linear-gradient(135deg,#ff2bd6,#00e5ff)'},
+  {id:'matrix',  name:'💻 Matrix',   g:'linear-gradient(135deg,#00ff41,#003b12)'},
+  {id:'galaxy',  name:'🌌 Galaxy',   g:'linear-gradient(135deg,#8b7bff,#ff6bd6)'},
+  {id:'sunrise', name:'Sunrise',  g:'linear-gradient(135deg,#ff6b35,#f7418f)'},
+  {id:'ocean',   name:'Ocean',    g:'linear-gradient(135deg,#0ea5e9,#6366f1)'},
+  {id:'forest',  name:'Forest',   g:'linear-gradient(135deg,#16a34a,#84cc16)'},
+  {id:'neon',    name:'Neon',     g:'linear-gradient(135deg,#a855f7,#22d3ee)'},
+  {id:'midnight',name:'Midnight', g:'linear-gradient(135deg,#38bdf8,#f472b6)'},
+  {id:'paper',   name:'Paper',    g:'linear-gradient(135deg,#111827,#4b5563)'},
+];
+const EMOJIS = ['🎯','📚','💼','💪','💰','❤️','🎨','🧠','🌍','✈️','🏡','🧘','⚽','🚀','🎸','💻','🍎','🤝'];
+const COLORS = ['#ff6b35','#f7418f','#0ea5e9','#6366f1','#16a34a','#eab308','#a855f7','#ef4444'];
+const SUGGESTED = [
+  {name:'Goals', emoji:'🎯', color:'#ff6b35'},
+  {name:'Learning', emoji:'📚', color:'#0ea5e9'},
+  {name:'Work', emoji:'💼', color:'#6366f1'},
+  {name:'Health', emoji:'💪', color:'#16a34a'},
+  {name:'Money', emoji:'💰', color:'#eab308'},
+  {name:'Relationships', emoji:'❤️', color:'#ef4444'},
+];
+const QUOTES = [
+  ['The best way to predict the future is to create it.','Peter Drucker'],
+  ['Small daily improvements are the key to staggering long-term results.','Anonymous'],
+  ['You do not rise to the level of your goals. You fall to the level of your systems.','James Clear'],
+  ['Discipline is choosing between what you want now and what you want most.','Abraham Lincoln'],
+  ['Dream big. Start small. Act now.','Robin Sharma'],
+  ['A year from now you will wish you had started today.','Karen Lamb'],
+  ['It always seems impossible until it is done.','Nelson Mandela'],
+  ['Do something today that your future self will thank you for.','Sean Patrick Flanery'],
+  ['Success is the sum of small efforts, repeated day in and day out.','Robert Collier'],
+  ['Whether you think you can or you think you can\'t — you\'re right.','Henry Ford'],
+];
+
+/* Life Design — original guided questions to write your future */
+const DESIGN_Q = [
+  ['better','🔧','The One Fix','If you could rebuild one part of yourself starting today, what would it be — and why that one?'],
+  ['learn','🧠','Feed Your Mind','What knowledge is future-you hungry for? What must you understand deeply?'],
+  ['habits','🔁','Rewire Your Days','Which daily patterns are building you up — and which are quietly burying you?'],
+  ['social','🤝','Your Circle','Picture the people around future-you. Who are they, and what energy do they bring?'],
+  ['leisure','🏝️','Recharge Mode','How does future-you spend free hours so they return stronger, not drained?'],
+  ['family','🏡','The Home Front','When family life is exactly right — what does it look and feel like?'],
+  ['career','💼','The Mission','Where is your work headed: the craft, the money, the meaning?'],
+  ['admire','🌟','Steal Their Fire','Name the people you look up to. Which of their powers will you make your own?'],
+  ['ideal','🌅','The Dream, Written Down','Three years from now, everything clicked. Walk through one full day of that life.'],
+  ['avoid','🕳️','The Dark Timeline','If bad habits win and nothing changes — describe honestly where you end up. Then refuse it.'],
+];
+/* Per-goal interrogation — five angles that make a goal real */
+const DEEP_Q = [
+  ['motives','🔥','The Fuel','What is really driving this goal? And what does it cost you to never chase it?'],
+  ['impact','🌊','The Ripple','If you pull this off, what changes — in you, and in everyone around you?'],
+  ['strategy','⚔️','The Battle Plan','Exact moves: what will you do daily and weekly until this is done?'],
+  ['obstacles','🧱','Walls and Hammers','List what will try to stop you — and the hammer you will use on each wall.'],
+  ['monitor','📊','The Scoreboard','How do you know you are winning? What is the deadline?'],
+];
+
+/* Windows (modules) — every part of the app is optional, open what you want */
+const MODULES = {
+  research:{e:'🔬', n:'Research',    d:'Collect links, notes and questions to explore'},
+  home:   {e:'🏠', n:'Home',        d:'Your command center: stats, main goal, next actions'},
+  design: {e:'🧭', n:'Life Design', d:'The questions that write your future'},
+  habits: {e:'🔁', n:'Habits',      d:'Daily actions, tracked'},
+  journal:{e:'📓', n:'Journal',     d:'Reflections and wins'},
+  vision: {e:'🖼️', n:'Vision Board',d:'See the life you are building'},
+  coach:  {e:'🤖', n:'AI Coach',    d:'An AI that knows your goals — bring your own key or local AI'},
+};
+
+const KEY = 'lifeos-v1';
+let state = load();
+let currentView = 'home';
+
+function defaults(){
+  return {v:3, name:'', onboarded:false, theme:'red', areas:[], habits:[], journal:[], wins:[],
+    design:{main:'',answers:{}}, vision:[], research:[], coach:{provider:'',key:'',url:'http://localhost:11434',model:'',msgs:[]},
+    tabs:['research','home','design'], showStreaks:true, tutorialDone:false, created:today()};
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const s = Object.assign(defaults(), JSON.parse(raw));
+      /* migrate v1 (sidebar era) → v2 (windows era) */
+      if(!s.v || s.v<2){
+        s.v = 2;
+        s.tabs = ['home','design', ...s.areas.map(a=>'area:'+a.id)];
+        if(s.habits && s.habits.length) s.tabs.push('habits');
+        if(s.journal && s.journal.length || s.wins && s.wins.length) s.tabs.push('journal');
+      }
+      /* v3: research window joins at the front */
+      if(s.v<3){ s.v = 3; if(!s.tabs.includes('research')) s.tabs.unshift('research'); }
+      /* drop tabs pointing to deleted areas */
+      s.tabs = s.tabs.filter(t=>!t.startsWith('area:') || s.areas.some(a=>'area:'+a.id===t));
+      return s;
+    }
+  }catch(e){}
+  return defaults();
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ toast('⚠️ Storage full — remove some vision images'); }
+}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(d){ return new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}); }
+
+/* ================= HELPERS ================= */
+const $ = s=>document.querySelector(s);
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function area(id){ return state.areas.find(a=>a.id===id); }
+function goalPct(g){
+  if(g.done) return 100;
+  if(!g.milestones.length) return 0;
+  return Math.round(g.milestones.filter(m=>m.done).length / g.milestones.length * 100);
+}
+function openTasks(){
+  const out=[];
+  state.areas.forEach(a=>a.tasks.forEach(t=>{ if(!t.done) out.push({area:a,task:t}); }));
+  return out;
+}
+function tasksDoneToday(){
+  let n=0;
+  state.areas.forEach(a=>a.tasks.forEach(t=>{ if(t.done && t.doneAt===today()) n++; }));
+  return n;
+}
+function habitStreak(h){
+  let n=0; const d=new Date();
+  if(!h.days[today()]) d.setDate(d.getDate()-1);
+  while(h.days[d.toISOString().slice(0,10)]){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function activeGoals(){ let n=0; state.areas.forEach(a=>n+=a.goals.filter(g=>!g.done).length); return n; }
+function dayQuote(){
+  const idx = Math.floor(new Date(today()).getTime()/86400000) % QUOTES.length;
+  return QUOTES[idx];
+}
+
+/* ================= RENDER: TABS (windows) ================= */
+function tabInfo(t){
+  if(t.startsWith('area:')){
+    const a = area(t.slice(5));
+    return a ? {e:a.emoji, n:a.name} : null;
+  }
+  return MODULES[t] || null;
+}
+function renderTabs(){
+  const tb = $('#topbar');
+  tb.innerHTML = `
+    <div class="brand"><div class="mark">✦</div><h1>Life OS</h1></div>
+    <div class="tabs">
+      ${state.tabs.map(t=>{
+        const i = tabInfo(t); if(!i) return '';
+        return `<div class="tab ${currentView===t?'active':''}" onclick="go('${t}')">
+          ${i.e} ${esc(i.n)}
+          <button class="tclose" title="Close window" onclick="event.stopPropagation();closeTab('${t}')">✕</button>
+        </div>`;
+      }).join('')}
+    </div>
+    <button class="tab-add" title="Add a window" onclick="addTabModal()">＋</button>
+    <button class="gear" title="Backup my data" onclick="exportData()">💾</button>
+    <button class="gear" title="Customize" onclick="go('settings')">🎨</button>`;
+}
+function go(v){ currentView = v; render(); window.scrollTo({top:0}); }
+function render(){ renderTabs();
+  const v = currentView;
+  if(v==='home') renderDashboard();
+  else if(v==='research') renderResearch();
+  else if(v==='design') renderDesign();
+  else if(v==='habits') renderHabits();
+  else if(v==='journal') renderJournal();
+  else if(v==='vision') renderVision();
+  else if(v==='coach') renderCoach();
+  else if(v==='settings') renderSettings();
+  else if(v.startsWith('area:')) renderArea(v.slice(5));
+  else renderEmpty();
+  /* every window gets a Files section */
+  if(v!=='settings' && v!=='none' && tabInfo(v)){
+    $('#view').insertAdjacentHTML('beforeend', filesSection(v));
+    fillFiles(v);
+  }
+}
+function renderEmpty(){
+  $('#view').innerHTML = `<div class="card empty" style="margin-top:40px">
+    <div class="big-e">✦</div>All windows closed. Your life, your layout.<br><br>
+    <button class="btn" onclick="addTabModal()">＋ Open a window</button></div>`;
+}
+function openTab(t){
+  if(!state.tabs.includes(t)) state.tabs.push(t);
+  save(); closeModal(); go(t);
+}
+function closeTab(t){
+  const i = tabInfo(t);
+  if(!confirm(`Close "${i?i.n:'this window'}"?\n\nNothing is deleted — your data and files stay saved, and you can reopen it anytime with the ＋ button.`)) return;
+  state.tabs = state.tabs.filter(x=>x!==t);
+  save();
+  if(currentView===t) currentView = state.tabs[0] || 'none';
+  render();
+  toast('Window closed — reopen it anytime with ＋');
+}
+function addTabModal(){
+  const closedMods = Object.keys(MODULES).filter(m=>!state.tabs.includes(m));
+  const closedAreas = state.areas.filter(a=>!state.tabs.includes('area:'+a.id));
+  modal(`
+    <h3>＋ Add a window</h3><div class="msub">Open only what serves you. Close anything, anytime.</div>
+    ${closedMods.length?`
+    <label class="f">Windows</label>
+    <div class="mod-grid">
+      ${closedMods.map(m=>`
+        <div class="mod-card" onclick="openTab('${m}')">
+          <span class="me">${MODULES[m].e}</span>
+          <div><div class="mn">${MODULES[m].n}</div><div class="md">${MODULES[m].d}</div></div>
+        </div>`).join('')}
+    </div>`:''}
+    ${closedAreas.length?`
+    <label class="f">My areas</label>
+    <div class="mod-grid">
+      ${closedAreas.map(a=>`
+        <div class="mod-card" onclick="openTab('area:${a.id}')">
+          <span class="me">${a.emoji}</span>
+          <div><div class="mn">${esc(a.name)}</div><div class="md">${a.goals.filter(g=>!g.done).length} goals · ${a.tasks.filter(t=>!t.done).length} tasks</div></div>
+        </div>`).join('')}
+    </div>`:''}
+    <label class="f">Something new</label>
+    <div class="mod-grid">
+      <div class="mod-card" onclick="closeModal();addAreaModal()">
+        <span class="me">✨</span>
+        <div><div class="mn">New life area</div><div class="md">Any part of life you want to build</div></div>
+      </div>
+    </div>
+    <div class="actions"><button class="btn ghost" onclick="closeModal()">Done</button></div>`);
+}
+/* ================= RENDER: DASHBOARD ================= */
+function renderDashboard(){
+  const [q,who] = dayQuote();
+  const open = openTasks();
+  const hits = state.habits.filter(h=>h.days[today()]).length;
+  const greet = new Date().getHours()<12?'Good morning':new Date().getHours()<18?'Good afternoon':'Good evening';
+  $('#view').innerHTML = `
+    <div class="view-head">
+      <h2>${greet}, <span class="grad-text">${esc(state.name||'builder')}</span> 👋</h2>
+      <div class="sub">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})} — every small step counts.</div>
+    </div>
+    ${state.design.main?`
+    <div class="card quote lift" style="margin-bottom:16px;cursor:pointer" onclick="go('design')">
+      <p>🎯 Main goal: ${esc(state.design.main)}</p><div class="who">open Life Design →</div>
+    </div>`:`
+    <div class="card lift" style="margin-bottom:16px;cursor:pointer;border-style:dashed" onclick="go('design')">
+      <strong>🧭 Design your future</strong>
+      <div class="sub" style="color:var(--muted);font-size:13px;margin-top:4px">Answer the 10 life-design questions and set your main goal — the foundation of everything else.</div>
+    </div>`}
+    <div class="grid c4" style="margin-bottom:16px">
+      <div class="card stat lift"><div class="ico">🎯</div><div class="big">${activeGoals()}</div><div class="lbl">Active goals</div></div>
+      <div class="card stat lift"><div class="ico">✅</div><div class="big">${tasksDoneToday()}</div><div class="lbl">Tasks done today</div></div>
+      ${state.tabs.includes('habits')?`<div class="card stat lift"><div class="ico">🔥</div><div class="big">${hits}/${state.habits.length}</div><div class="lbl">Habits today</div></div>`
+        :`<div class="card stat lift"><div class="ico">🧭</div><div class="big">${answeredCount()}/10</div><div class="lbl">Life Design</div></div>`}
+      <div class="card stat lift"><div class="ico">🏆</div><div class="big">${state.wins.length}</div><div class="lbl">Wins logged</div></div>
+    </div>
+    <div class="card quote"><p>${esc(q)}</p><div class="who">— ${esc(who)}</div></div>
+
+    <div class="sec-title"><h3>⚡ Next actions</h3></div>
+    <div class="card">
+      ${open.length ? open.slice(0,8).map(({area:a,task:t})=>`
+        <div class="row">
+          <div class="check" onclick="toggleTask('${a.id}','${t.id}')"></div>
+          <div class="txt">${esc(t.text)}</div>
+          <span class="tag" style="color:${a.color}">${a.emoji} ${esc(a.name)}</span>
+        </div>`).join('')
+      : `<div class="empty"><div class="big-e">🌱</div>No open tasks. Open an area and plan your next move.</div>`}
+    </div>
+
+    <div class="sec-title"><h3>📈 Goal progress</h3></div>
+    <div class="grid c2">
+      ${state.areas.flatMap(a=>a.goals.filter(g=>!g.done).map(g=>`
+        <div class="card lift" style="cursor:pointer" onclick="go('area:${a.id}')">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px">
+            <strong style="font-size:14.5px">${a.emoji} ${esc(g.title)}</strong><span class="pct" style="font-size:12px;font-weight:700;color:${a.color}">${goalPct(g)}%</span>
+          </div>
+          <div class="pbar"><div style="width:${goalPct(g)}%"></div></div>
+        </div>`)).join('') || `<div class="card empty" style="grid-column:1/-1"><div class="big-e">🎯</div>No goals yet — add your first goal inside an area.</div>`}
+    </div>
+
+    ${state.wins.length?`
+    <div class="sec-title"><h3>🏆 Recent wins</h3></div>
+    <div class="card">${state.wins.slice(-5).reverse().map(w=>`<div class="win">🏅<span>${esc(w.text)}</span><span class="wd">${fmtDate(w.date)}</span></div>`).join('')}</div>`:''}
+  `;
+}
+
+/* ================= RENDER: AREA ================= */
+function renderArea(id){
+  const a = area(id);
+  if(!a){ go('home'); return; }
+  $('#view').innerHTML = `
+    <div class="view-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+      <div>
+        <h2>${a.emoji} <span class="grad-text">${esc(a.name)}</span></h2>
+        <div class="sub">${a.goals.filter(g=>!g.done).length} active goals · ${a.tasks.filter(t=>!t.done).length} open tasks</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost sm" onclick="editAreaModal('${a.id}')">✏️ Edit</button>
+        <button class="btn sm" onclick="addGoalModal('${a.id}')">＋ New goal</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:22px">
+      <label class="f" style="margin-top:0">🌟 My vision for this area</label>
+      <textarea placeholder="Describe the life you want here — what does success look like?"
+        onchange="area('${a.id}').vision=this.value;save();toast('Vision saved ✨')">${esc(a.vision||'')}</textarea>
+    </div>
+
+    <div class="sec-title"><h3>🎯 Goals</h3></div>
+    ${a.goals.length ? a.goals.map(g=>`
+      <div class="goal ${g.done?'done':''}">
+        <div style="display:flex;align-items:flex-start;gap:11px">
+          <div class="check ${g.done?'on':''}" onclick="toggleGoal('${a.id}','${g.id}')" title="Mark goal ${g.done?'active':'achieved'}">${g.done?'✓':''}</div>
+          <div style="flex:1">
+            <h4>${esc(g.title)}</h4>
+            ${g.why?`<div class="why">Why: ${esc(g.why)}</div>`:''}
+            ${g.milestones.length?`
+              <div style="display:flex;align-items:center;gap:10px;margin:7px 0 4px">
+                <div class="pbar" style="flex:1"><div style="width:${goalPct(g)}%"></div></div><span class="pct">${goalPct(g)}%</span>
+              </div>`:''}
+            <div class="ms">
+              ${g.milestones.map(m=>`
+                <div class="row" style="padding:7px 0">
+                  <div class="check ${m.done?'on':''}" style="width:19px;height:19px;font-size:11px" onclick="toggleMs('${a.id}','${g.id}','${m.id}')">${m.done?'✓':''}</div>
+                  <div class="txt" style="font-size:13.5px;${m.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(m.text)}</div>
+                  <button class="x" onclick="delMs('${a.id}','${g.id}','${m.id}')">✕</button>
+                </div>`).join('')}
+              <div class="inline-add">
+                <input type="text" placeholder="Add a milestone…" onkeydown="if(event.key==='Enter'&&this.value.trim()){addMs('${a.id}','${g.id}',this.value.trim());}">
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+            <button class="x" onclick="delGoal('${a.id}','${g.id}')">✕</button>
+            <button class="btn ghost sm" title="Motives, impact, strategy, obstacles, monitoring" onclick="deepModal('${a.id}','${g.id}')">🧭 ${deepCount(g)}/5</button>
+          </div>
+        </div>
+      </div>`).join('')
+    : `<div class="card empty"><div class="big-e">🎯</div>No goals yet. What do you want to achieve in ${esc(a.name)}?<br><br><button class="btn" onclick="addGoalModal('${a.id}')">＋ Create first goal</button></div>`}
+
+    <div class="sec-title"><h3>✅ Tasks</h3></div>
+    <div class="card">
+      ${a.tasks.map(t=>`
+        <div class="row ${t.done?'done':''}">
+          <div class="check ${t.done?'on':''}" onclick="toggleTask('${a.id}','${t.id}')">${t.done?'✓':''}</div>
+          <div class="txt">${esc(t.text)}</div>
+          <button class="x" onclick="delTask('${a.id}','${t.id}')">✕</button>
+        </div>`).join('')||''}
+      <div class="inline-add">
+        <input type="text" id="task-in" placeholder="Add a task that moves ${esc(a.name)} forward…"
+          onkeydown="if(event.key==='Enter'&&this.value.trim()){addTask('${a.id}',this.value.trim());}">
+        <button class="btn" onclick="const i=$('#task-in');if(i.value.trim())addTask('${a.id}',i.value.trim())">Add</button>
+      </div>
+    </div>`;
+}
+
+/* ================= MUTATIONS: AREAS/GOALS/TASKS ================= */
+function addTask(aid,text){ area(aid).tasks.push({id:uid(),text,done:false,doneAt:null}); save(); render(); }
+function toggleTask(aid,tid){
+  const t = area(aid).tasks.find(t=>t.id===tid);
+  t.done=!t.done; t.doneAt=t.done?today():null;
+  if(t.done){ toast('Task done! 💪'); burst(12); }
+  save(); render();
+}
+function delTask(aid,tid){ const a=area(aid); a.tasks=a.tasks.filter(t=>t.id!==tid); save(); render(); }
+function addMs(aid,gid,text){ area(aid).goals.find(g=>g.id===gid).milestones.push({id:uid(),text,done:false}); save(); render(); }
+function delMs(aid,gid,mid){ const g=area(aid).goals.find(g=>g.id===gid); g.milestones=g.milestones.filter(m=>m.id!==mid); save(); render(); }
+function toggleMs(aid,gid,mid){
+  const g=area(aid).goals.find(g=>g.id===gid);
+  const m=g.milestones.find(m=>m.id===mid);
+  m.done=!m.done;
+  if(m.done && g.milestones.every(x=>x.done)){ toast('All milestones done — goal within reach! 🚀'); burst(40); }
+  save(); render();
+}
+function toggleGoal(aid,gid){
+  const g=area(aid).goals.find(g=>g.id===gid);
+  g.done=!g.done; g.doneAt=g.done?today():null;
+  if(g.done){
+    state.wins.push({id:uid(),date:today(),text:'Achieved goal: '+g.title});
+    toast('GOAL ACHIEVED! 🏆'); burst(120);
+  }
+  save(); render();
+}
+function delGoal(aid,gid){
+  if(!confirm('Delete this goal?')) return;
+  const a=area(aid); a.goals=a.goals.filter(g=>g.id!==gid); save(); render();
+}
+
+/* ================= RENDER: HABITS ================= */
+function last7(){
+  const out=[];
+  for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); out.push(d.toISOString().slice(0,10)); }
+  return out;
+}
+function renderHabits(){
+  const days = last7();
+  $('#view').innerHTML = `
+    <div class="view-head" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+      <div><h2>🔁 <span class="grad-text">Daily habits</span></h2><div class="sub">Consistency compounds. Tick today, keep the engine running.</div></div>
+      <button class="btn" onclick="addHabitModal()">＋ New habit</button>
+    </div>
+    ${state.habits.length ? state.habits.map(h=>`
+      <div class="card habit-card lift" style="margin-bottom:12px">
+        <div class="emoji">${h.emoji}</div>
+        <div>
+          <div class="name">${esc(h.name)}</div>
+          ${state.showStreaks?`<div class="streak">${habitStreak(h)>0?`🔥 ${habitStreak(h)} day streak`:'Start your streak today'}</div>`:''}
+        </div>
+        <div class="days">
+          ${days.map(d=>`
+            <div class="hday ${h.days[d]?'on':''} ${d===today()?'today':''}"
+              title="${fmtDate(d)}" onclick="toggleHabit('${h.id}','${d}')">${h.days[d]?'✓':fmtDate(d).split(' ')[1]}</div>`).join('')}
+        </div>
+        <button class="x" onclick="delHabit('${h.id}')">✕</button>
+      </div>`).join('')
+    : `<div class="card empty"><div class="big-e">🔁</div>No habits yet. What will you do every day to move forward?<br><br><button class="btn" onclick="addHabitModal()">＋ Create first habit</button></div>`}`;
+}
+function toggleHabit(hid,d){
+  const h = state.habits.find(h=>h.id===hid);
+  h.days[d] = !h.days[d];
+  if(!h.days[d]) delete h.days[d];
+  else if(d===today()){
+    toast(state.showStreaks&&habitStreak(h)>1?`🔥 ${habitStreak(h)} days in a row!`:'Habit done today! ✅');
+    burst(15);
+  }
+  save(); render();
+}
+function delHabit(hid){ if(!confirm('Delete this habit?'))return; state.habits=state.habits.filter(h=>h.id!==hid); save(); render(); }
+function addHabitModal(){
+  modal(`
+    <h3>New daily habit</h3><div class="msub">Small actions, done daily, change everything.</div>
+    <label class="f">Habit</label><input type="text" id="m-name" placeholder="e.g. Read 20 minutes, Gym, Code 1 hour">
+    <label class="f">Icon</label><div class="pick-row" id="m-epick">${EMOJIS.map((e,i)=>`<div class="epick ${i===0?'sel':''}" data-e="${e}" onclick="pickEl(this,'#m-epick')">${e}</div>`).join('')}</div>
+    <div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="createHabit()">Create</button></div>`);
+  $('#m-name').focus();
+}
+function createHabit(){
+  const name = $('#m-name').value.trim(); if(!name){ toast('Give the habit a name'); return; }
+  state.habits.push({id:uid(), name, emoji:$('#m-epick .sel').dataset.e, days:{}});
+  save(); closeModal(); go('habits');
+}
+
+/* ================= RENDER: JOURNAL ================= */
+function renderJournal(){
+  const t = state.journal.find(j=>j.date===today());
+  $('#view').innerHTML = `
+    <div class="view-head"><h2>📓 <span class="grad-text">Journal</span></h2><div class="sub">Reflect daily. Log your wins. Watch how far you've come.</div></div>
+    <div class="grid c2">
+      <div class="card">
+        <strong style="font-size:15px">Today — ${fmtDate(today())}</strong>
+        <textarea id="j-in" style="margin-top:11px;min-height:120px" placeholder="What happened today? What did you learn? What's next?">${esc(t?t.text:'')}</textarea>
+        <div class="actions" style="display:flex;justify-content:flex-end;margin-top:11px">
+          <button class="btn" onclick="saveJournal()">Save entry</button>
+        </div>
+      </div>
+      <div class="card">
+        <strong style="font-size:15px">🏆 Log a win</strong>
+        <div class="inline-add">
+          <input type="text" id="w-in" placeholder="Something you're proud of…" onkeydown="if(event.key==='Enter'&&this.value.trim())addWin(this.value.trim())">
+          <button class="btn" onclick="const i=$('#w-in');if(i.value.trim())addWin(i.value.trim())">＋</button>
+        </div>
+        <div style="margin-top:13px">
+          ${state.wins.slice(-6).reverse().map(w=>`<div class="win">🏅<span>${esc(w.text)}</span><span class="wd">${fmtDate(w.date)}</span></div>`).join('')||'<div class="empty" style="padding:16px">No wins yet — log your first!</div>'}
+        </div>
+      </div>
+    </div>
+    <div class="sec-title"><h3>Past entries</h3></div>
+    <div class="card">
+      ${state.journal.filter(j=>j.date!==today()).slice(-14).reverse().map(j=>`
+        <div class="jentry"><div class="jd">${fmtDate(j.date)}</div><p>${esc(j.text)}</p></div>`).join('')
+      || '<div class="empty"><div class="big-e">📓</div>Your story starts today. Write your first entry above.</div>'}
+    </div>`;
+}
+function saveJournal(){
+  const text = $('#j-in').value.trim();
+  let j = state.journal.find(j=>j.date===today());
+  if(j) j.text = text;
+  else if(text) state.journal.push({id:uid(),date:today(),text});
+  save(); toast('Entry saved 📓'); burst(10);
+}
+function addWin(text){ state.wins.push({id:uid(),date:today(),text}); save(); render(); toast('Win logged! 🏆'); burst(25); }
+/* ================= RENDER: SETTINGS / CUSTOMIZE ================= */
+function renderSettings(){
+  $('#view').innerHTML = `
+    <div class="view-head"><h2>🎨 <span class="grad-text">Make it yours</span></h2><div class="sub">Your life, your rules — shape the app around you.</div></div>
+    <div class="card" style="margin-bottom:16px">
+      <strong>Theme</strong>
+      <div class="grid c4" style="margin-top:13px;grid-template-columns:repeat(3,1fr)">
+        ${THEMES.map(t=>`
+          <div class="theme-card ${state.theme===t.id?'sel':''}" onclick="setTheme('${t.id}')">
+            <div class="swatch" style="background:${t.g}"></div><div class="tn">${t.name}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <strong>Your name</strong>
+      <div class="inline-add">
+        <input type="text" id="s-name" value="${esc(state.name)}" placeholder="What should we call you?">
+        <button class="btn" onclick="state.name=$('#s-name').value.trim();save();render();toast('Saved!')">Save</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <strong>Preferences</strong>
+      <div class="row" style="margin-top:8px">
+        <div class="check ${state.showStreaks?'on':''}" onclick="state.showStreaks=!state.showStreaks;save();render()">${state.showStreaks?'✓':''}</div>
+        <div class="txt">Show habit streaks (🔥 day counters)</div>
+      </div>
+      <div class="row">
+        <div class="txt" style="color:var(--muted);font-size:13px">💡 Windows are fully optional — close any tab with ✕ and reopen it with the ＋ button.</div>
+        <button class="btn ghost sm" onclick="tutorial(0)">🎓 Replay tutorial</button>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <strong>My areas</strong>
+      <div style="margin-top:9px">
+        ${state.areas.map(a=>`
+          <div class="row">
+            <span style="font-size:19px">${a.emoji}</span><div class="txt"><b>${esc(a.name)}</b></div>
+            <button class="btn ghost sm" onclick="editAreaModal('${a.id}')">Edit</button>
+            <button class="btn ghost sm" style="color:#ef4444" onclick="delArea('${a.id}')">Delete</button>
+          </div>`).join('')||'<div class="empty">No areas yet</div>'}
+      </div>
+      <div style="margin-top:13px"><button class="btn" onclick="addAreaModal()">＋ Add area</button></div>
+    </div>
+    <div class="card">
+      <strong>Your data</strong>
+      <div class="msub" style="color:var(--muted);font-size:13px;margin-top:5px">Everything is stored privately in this browser. Export a backup anytime.</div>
+      <div style="display:flex;gap:9px;margin-top:13px;flex-wrap:wrap">
+        <button class="btn ghost" onclick="exportData()">⬇️ Export backup</button>
+        <button class="btn ghost" onclick="$('#imp').click()">⬆️ Import backup</button>
+        <button class="btn danger" onclick="resetAll()">Reset everything</button>
+        <input type="file" id="imp" accept=".json" style="display:none" onchange="importData(this)">
+      </div>
+    </div>`;
+}
+function setTheme(id){ state.theme=id; document.body.dataset.theme=id; save(); render(); startFX(); }
+
+/* ===== living backgrounds for live themes ===== */
+const fx = {raf:0, mode:''};
+function startFX(){
+  const cv = $('#bgfx'); if(!cv) return;
+  let cx = null; try{ cx = cv.getContext('2d'); }catch(e){}
+  if(!cx) return;
+  const mode = ({matrix:'matrix', galaxy:'stars', cyber:'cyber'})[state.theme] || '';
+  fx.mode = mode; cancelAnimationFrame(fx.raf);
+  cv.width = innerWidth; cv.height = innerHeight;
+  cx.clearRect(0,0,cv.width,cv.height);
+  if(!mode) return;
+  if(mode==='matrix'){
+    const colW = 16, cols = Math.ceil(cv.width/colW);
+    const drops = Array.from({length:cols},()=>Math.random()*-60);
+    const glyphs = 'アイウエオカキクケコ0101010110日ｱｶｻﾀﾅﾊﾏﾔ';
+    const step = ()=>{ if(fx.mode!=='matrix') return;
+      cx.fillStyle='rgba(0,6,0,0.09)'; cx.fillRect(0,0,cv.width,cv.height);
+      cx.fillStyle='rgba(0,255,65,.5)'; cx.font='13px monospace';
+      for(let i=0;i<cols;i++){
+        cx.fillText(glyphs[Math.floor(Math.random()*glyphs.length)], i*colW, drops[i]*16);
+        drops[i] = drops[i]*16 > cv.height && Math.random()>.975 ? 0 : drops[i]+.45+Math.random()*.35;
+      }
+      fx.raf = requestAnimationFrame(step); };
+    step();
+  } else if(mode==='stars'){
+    const stars = Array.from({length:140},()=>({x:Math.random()*cv.width, y:Math.random()*cv.height,
+      r:Math.random()*1.7+.3, tw:Math.random()*6.28, s:.015+Math.random()*.05, c:Math.random()>.85?'#ffb3e6':'#ffffff'}));
+    const step = ()=>{ if(fx.mode!=='stars') return;
+      cx.clearRect(0,0,cv.width,cv.height);
+      stars.forEach(st=>{ st.tw+=st.s; st.x+=.04; if(st.x>cv.width) st.x=0;
+        cx.globalAlpha = .3+Math.abs(Math.sin(st.tw))*.7; cx.fillStyle=st.c;
+        cx.beginPath(); cx.arc(st.x,st.y,st.r,0,6.29); cx.fill(); });
+      cx.globalAlpha = 1;
+      fx.raf = requestAnimationFrame(step); };
+    step();
+  } else if(mode==='cyber'){
+    let t = 0;
+    const step = ()=>{ if(fx.mode!=='cyber') return;
+      t += .0035; cx.clearRect(0,0,cv.width,cv.height);
+      const W=cv.width, H=cv.height, hor=H*.68;
+      cx.strokeStyle='rgba(255,43,214,.15)'; cx.lineWidth=1;
+      for(let i=0;i<22;i++){
+        const p = ((i + t*140) % 22)/22, y = hor + (H-hor)*p*p;
+        cx.beginPath(); cx.moveTo(0,y); cx.lineTo(W,y); cx.stroke();
+      }
+      cx.strokeStyle='rgba(0,229,255,.10)';
+      for(let i=-14;i<=14;i++){
+        cx.beginPath(); cx.moveTo(W/2+i*34, hor); cx.lineTo(W/2+i*W/9, H); cx.stroke();
+      }
+      cx.fillStyle='rgba(255,43,214,.05)';
+      cx.beginPath(); cx.arc(W/2, hor, 90+Math.sin(t*30)*8, Math.PI, 0); cx.fill();
+      fx.raf = requestAnimationFrame(step); };
+    step();
+  }
+}
+addEventListener('resize', ()=>startFX());
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'life-os-backup-'+today()+'.json'; a.click();
+  toast('Backup downloaded 💾');
+}
+function importData(inp){
+  const f = inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{ try{
+    const s = Object.assign(defaults(), JSON.parse(r.result));
+    if(!s.v || s.v<2){
+      s.v=2; s.tabs=['home','design',...s.areas.map(a=>'area:'+a.id)];
+      if(s.habits.length) s.tabs.push('habits');
+      if(s.journal.length||s.wins.length) s.tabs.push('journal');
+    }
+    if(s.v<3){ s.v=3; if(!s.tabs.includes('research')) s.tabs.unshift('research'); }
+    s.tabs = s.tabs.filter(t=>!t.startsWith('area:')||s.areas.some(a=>'area:'+a.id===t));
+    state = s; currentView = state.tabs[0]||'home';
+    save(); document.body.dataset.theme = state.theme; render(); toast('Backup restored ✅');
+  }catch(e){ toast('Invalid backup file'); } };
+  r.readAsText(f);
+}
+function resetAll(){
+  if(!confirm('Delete ALL your data and start fresh? This cannot be undone.')) return;
+  localStorage.removeItem(KEY); state = defaults(); document.body.dataset.theme='red'; init();
+}
+
+/* ================= MODALS ================= */
+function modal(html, cls=''){ $('#modal-root').innerHTML = `<div class="overlay" onclick="if(event.target===this&&'${cls}'!=='ob')closeModal()"><div class="modal ${cls}">${html}</div></div>`; }
+function closeModal(){ $('#modal-root').innerHTML=''; }
+function pickEl(el, root){ document.querySelectorAll(root+' .sel').forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); }
+
+function areaForm(a){
+  return `
+    <label class="f">Name</label><input type="text" id="m-name" value="${a?esc(a.name):''}" placeholder="e.g. Fitness, Side project, Faith, Travel">
+    <label class="f">Icon</label><div class="pick-row" id="m-epick">${EMOJIS.map(e=>`<div class="epick ${a&&a.emoji===e?'sel':(!a&&e==='🎯'?'sel':'')}" data-e="${e}" onclick="pickEl(this,'#m-epick')">${e}</div>`).join('')}</div>
+    <label class="f">Color</label><div class="pick-row" id="m-cpick">${COLORS.map((c,i)=>`<div class="cpick ${a&&a.color===c?'sel':(!a&&i===0?'sel':'')}" data-c="${c}" style="background:${c}" onclick="pickEl(this,'#m-cpick')"></div>`).join('')}</div>`;
+}
+function addAreaModal(){
+  modal(`<h3>New life area</h3><div class="msub">Any part of life you want to build — fully yours.</div>
+    ${areaForm(null)}
+    <div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="createArea()">Create area</button></div>`);
+  $('#m-name').focus();
+}
+function createArea(){
+  const name = $('#m-name').value.trim(); if(!name){ toast('Give your area a name'); return; }
+  const a = {id:uid(), name, emoji:$('#m-epick .sel').dataset.e, color:$('#m-cpick .sel').dataset.c, vision:'', goals:[], tasks:[]};
+  state.areas.push(a); state.tabs.push('area:'+a.id); save(); closeModal(); go('area:'+a.id); burst(20);
+}
+function editAreaModal(aid){
+  const a = area(aid);
+  modal(`<h3>Edit area</h3>
+    ${areaForm(a)}
+    <div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="updateArea('${aid}')">Save</button></div>`);
+}
+function updateArea(aid){
+  const a = area(aid);
+  const name = $('#m-name').value.trim(); if(!name){ toast('Name required'); return; }
+  a.name=name; a.emoji=$('#m-epick .sel').dataset.e; a.color=$('#m-cpick .sel').dataset.c;
+  save(); closeModal(); render(); toast('Area updated ✨');
+}
+function delArea(aid){
+  const a = area(aid);
+  if(!confirm(`⚠️ Delete "${a.name}" permanently?\n\nAll its goals, tasks AND the files you attached to this window will be gone. If you might need them, export a backup first (💾).`)) return;
+  purgeFilesForTab('area:'+aid);
+  state.areas = state.areas.filter(x=>x.id!==aid);
+  state.tabs = state.tabs.filter(t=>t!=='area:'+aid); save();
+  if(currentView==='area:'+aid) currentView='settings';
+  render();
+}
+function addGoalModal(aid){
+  modal(`<h3>New goal</h3><div class="msub">Make it concrete. You'll break it into milestones after.</div>
+    <label class="f">Goal</label><input type="text" id="m-name" placeholder="e.g. Land my first AI freelance client">
+    <label class="f">Why does this matter? (optional)</label><textarea id="m-why" placeholder="Your reason keeps you going when motivation fades…"></textarea>
+    <div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn" onclick="createGoal('${aid}')">Create goal</button></div>`);
+  $('#m-name').focus();
+}
+function createGoal(aid){
+  const title = $('#m-name').value.trim(); if(!title){ toast('Give your goal a name'); return; }
+  area(aid).goals.push({id:uid(), title, why:$('#m-why').value.trim(), milestones:[], done:false, createdAt:today(), doneAt:null});
+  save(); closeModal(); go('area:'+aid); toast('Goal created — now break it down 💪');
+}
+/* ================= LIFE DESIGN ================= */
+function answeredCount(){ return DESIGN_Q.filter(([k])=>state.design.answers[k]&&state.design.answers[k].trim()).length; }
+function deepCount(g){ const d=g.deep||{}; return DEEP_Q.filter(([k])=>d[k]&&d[k].trim()).length; }
+function allGoals(){ const out=[]; state.areas.forEach(a=>a.goals.forEach(g=>out.push({a,g}))); return out; }
+function renderDesign(){
+  const n = answeredCount();
+  $('#view').innerHTML = `
+    <div class="view-head">
+      <h2>🧭 <span class="grad-text">Life Design</span></h2>
+      <div class="sub">Answer honestly — these questions turn a vague future into a plan. ${n}/10 answered.</div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <strong>🎯 My main goal</strong>
+      <div class="msub" style="color:var(--muted);font-size:12.5px;margin-top:3px">The one goal that matters above all others.</div>
+      <div class="inline-add">
+        <input type="text" id="dm-in" value="${esc(state.design.main)}" placeholder="e.g. Master AI and build my future with it">
+        <button class="btn" onclick="state.design.main=$('#dm-in').value.trim();save();render();toast('Main goal set 🎯')">Save</button>
+      </div>
+    </div>
+    <div class="pbar" style="margin-bottom:22px"><div style="width:${n*10}%"></div></div>
+    ${DESIGN_Q.map(([k,e,t,h])=>`
+      <div class="card" style="margin-bottom:14px">
+        <strong>${e} ${t}</strong>
+        <div class="msub" style="color:var(--muted);font-size:12.5px;margin-top:3px">${h}</div>
+        <textarea style="margin-top:10px" placeholder="Write freely — this stays private on your device…"
+          onchange="saveAns('${k}',this.value)">${esc(state.design.answers[k]||'')}</textarea>
+      </div>`).join('')}
+    <div class="sec-title"><h3>🔍 Interrogate your goals</h3></div>
+    <div class="card">
+      <div class="msub" style="color:var(--muted);font-size:13px;margin-bottom:6px">Put every goal under the lamp: the fuel, the ripple, the battle plan, the walls, the scoreboard.</div>
+      ${allGoals().map(({a,g})=>`
+        <div class="row">
+          <span style="font-size:17px">${a.emoji}</span>
+          <div class="txt"><b>${esc(g.title)}</b></div>
+          <span class="tag">${deepCount(g)}/5</span>
+          <button class="btn ghost sm" onclick="deepModal('${a.id}','${g.id}')">Deep dive</button>
+        </div>`).join('') || '<div class="empty"><div class="big-e">🎯</div>No goals yet — create goals inside your areas first.</div>'}
+    </div>`;
+}
+function saveAns(k,v){ state.design.answers[k]=v; save(); toast('Saved ✍️'); }
+function deepModal(aid,gid){
+  const g = area(aid).goals.find(g=>g.id===gid); g.deep = g.deep||{};
+  modal(`<h3>🔍 ${esc(g.title)}</h3><div class="msub">Five angles that turn a wish into a plan.</div>
+    ${DEEP_Q.map(([k,e,t,h])=>`
+      <label class="f">${e} ${t}</label>
+      <div class="msub" style="color:var(--muted);font-size:12px;margin-bottom:5px">${h}</div>
+      <textarea id="dq-${k}" style="min-height:62px">${esc(g.deep[k]||'')}</textarea>`).join('')}
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn" onclick="saveDeep('${aid}','${gid}')">Save deep dive</button>
+    </div>`);
+}
+function saveDeep(aid,gid){
+  const g = area(aid).goals.find(g=>g.id===gid); g.deep = g.deep||{};
+  DEEP_Q.forEach(([k])=>g.deep[k]=$('#dq-'+k).value.trim());
+  save(); closeModal(); render(); toast('Deep dive saved 🧭'); burst(20);
+}
+
+/* ================= RESEARCH ================= */
+function renderResearch(){
+  $('#view').innerHTML = `
+    <div class="view-head"><h2>🔬 <span class="grad-text">Research</span></h2>
+      <div class="sub">Feed your curiosity. Capture links, notes and questions before they escape.</div></div>
+    <div class="card" style="margin-bottom:18px">
+      <strong>Capture something</strong>
+      <label class="f">Title / question</label>
+      <input type="text" id="r-title" placeholder="e.g. How do transformers actually work?">
+      <label class="f">Link (optional)</label>
+      <input type="text" id="r-url" placeholder="https://…">
+      <label class="f">Notes (optional)</label>
+      <textarea id="r-note" style="min-height:56px" placeholder="Key points, why it matters, what to do with it…"></textarea>
+      <div class="actions"><button class="btn" onclick="addResearch()">＋ Save to vault</button></div>
+    </div>
+    ${state.research.length?`
+    <div class="card">
+      ${state.research.slice().reverse().map(r=>`
+        <div class="row" style="align-items:flex-start">
+          <span style="font-size:17px;margin-top:2px">${r.url?'🔗':'💡'}</span>
+          <div class="txt">
+            ${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;text-decoration:none">${esc(r.title)} ↗</a>`:`<b>${esc(r.title)}</b>`}
+            ${r.note?`<div style="color:var(--muted);font-size:12.5px;margin-top:3px;white-space:pre-wrap">${esc(r.note)}</div>`:''}
+          </div>
+          <span class="tag">${fmtDate(r.date)}</span>
+          <button class="x" onclick="delResearch('${r.id}')">✕</button>
+        </div>`).join('')}
+    </div>`
+    :`<div class="card empty"><div class="big-e">🔬</div>An empty vault. Every idea you save here is fuel for your goals.</div>`}`;
+}
+function addResearch(){
+  const title = $('#r-title').value.trim(); if(!title){ toast('Give it a title'); return; }
+  let url = $('#r-url').value.trim();
+  if(url && !/^https?:\/\//i.test(url)) url = 'https://'+url;
+  state.research.push({id:uid(), title, url, note:$('#r-note').value.trim(), date:today()});
+  save(); render(); toast('Saved to vault 🔬'); burst(12);
+}
+function delResearch(id){ state.research = state.research.filter(r=>r.id!==id); save(); render(); }
+
+/* ================= FILES (per window, stored in IndexedDB) ================= */
+let _db = null;
+function idb(){
+  return new Promise((res,rej)=>{
+    if(_db) return res(_db);
+    if(!window.indexedDB) return rej(new Error('no idb'));
+    const q = indexedDB.open('lifeos-files',1);
+    q.onupgradeneeded = e=>{
+      const d = e.target.result;
+      const s = d.createObjectStore('files',{keyPath:'id'});
+      s.createIndex('tab','tab');
+    };
+    q.onsuccess = e=>{ _db = e.target.result; res(_db); };
+    q.onerror = ()=>rej(q.error);
+  });
+}
+async function filesFor(tab){
+  const d = await idb();
+  return new Promise(res=>{
+    const out = [];
+    const c = d.transaction('files').objectStore('files').index('tab').openCursor(IDBKeyRange.only(tab));
+    c.onsuccess = e=>{
+      const cur = e.target.result;
+      if(cur){ const {blob, ...meta} = cur.value; out.push(meta); cur.continue(); }
+      else res(out);
+    };
+    c.onerror = ()=>res(out);
+  });
+}
+function filesSection(tab){
+  return `
+    <div class="sec-title"><h3>📎 Files for this window</h3></div>
+    <div class="card">
+      <div id="files-list" style="color:var(--muted);font-size:13px">Loading…</div>
+      <div style="margin-top:12px">
+        <button class="btn ghost sm" onclick="$('#tab-file').click()">＋ Attach file</button>
+        <input type="file" id="tab-file" multiple style="display:none" onchange="attachFiles('${tab}',this)">
+      </div>
+    </div>`;
+}
+async function fillFiles(tab){
+  const list = $('#files-list'); if(!list) return;
+  try{
+    const fs = await filesFor(tab);
+    list.innerHTML = fs.length ? fs.map(f=>`
+      <div class="row">
+        <span>📄</span>
+        <div class="txt">${esc(f.name)} <span class="tag">${fmtSize(f.size)}</span></div>
+        <button class="btn ghost sm" onclick="openFileById('${f.id}')">Open</button>
+        <button class="x" onclick="removeFile('${f.id}','${tab}')">✕</button>
+      </div>`).join('')
+    : 'No files yet — attach notes, PDFs, screenshots, anything that belongs to this window.';
+  }catch(e){ list.textContent = 'File storage is not available in this browser.'; }
+}
+async function attachFiles(tab, inp){
+  const d = await idb().catch(()=>null);
+  if(!d){ toast('File storage not available'); return; }
+  for(const f of inp.files){
+    if(f.size > 80*1024*1024){ toast(`"${f.name}" is too big (max 80 MB)`); continue; }
+    await new Promise((res,rej)=>{
+      const t = d.transaction('files','readwrite');
+      t.objectStore('files').put({id:uid(), tab, name:f.name, type:f.type, size:f.size, blob:f, added:today()});
+      t.oncomplete = res; t.onerror = ()=>rej(t.error);
+    }).catch(()=>toast('Could not store file'));
+  }
+  fillFiles(tab); toast('File attached 📎');
+}
+async function openFileById(id){
+  const d = await idb();
+  const r = await new Promise(res=>{ const q=d.transaction('files').objectStore('files').get(id); q.onsuccess=()=>res(q.result); q.onerror=()=>res(null); });
+  if(!r) return;
+  const u = URL.createObjectURL(r.blob);
+  const a = document.createElement('a'); a.href = u; a.download = r.name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(u), 5000);
+}
+async function removeFile(id, tab){
+  if(!confirm('Delete this file permanently?')) return;
+  const d = await idb();
+  await new Promise(res=>{ const t=d.transaction('files','readwrite'); t.objectStore('files').delete(id); t.oncomplete=res; t.onerror=res; });
+  fillFiles(tab);
+}
+async function purgeFilesForTab(tab){
+  try{
+    const d = await idb();
+    const fs = await filesFor(tab);
+    await new Promise(res=>{
+      const t = d.transaction('files','readwrite'), st = t.objectStore('files');
+      fs.forEach(f=>st.delete(f.id));
+      t.oncomplete = res; t.onerror = res;
+    });
+  }catch(e){}
+}
+function fmtSize(n){ return n>1048576 ? (n/1048576).toFixed(1)+' MB' : Math.max(1,Math.round(n/1024))+' KB'; }
+
+/* ================= TUTORIAL ================= */
+const TUT = [
+  ['👋','Welcome to Life OS','Your life, organized as windows — like browser tabs. Each tab is one part of your life. This tour takes 40 seconds.'],
+  ['🧭','Start with Life Design','Open <b>Life Design</b> and answer the 10 questions — especially The Dream and The Dark Timeline. Then set your <b>Main Goal</b>. Everything builds on this.'],
+  ['🎯','Create goals in your areas','Open an area tab (Goals, Learning, Work…). Write your vision, add goals, break them into milestones — then hit 🧭 to interrogate each goal.'],
+  ['🔬','Capture research','The <b>Research</b> window is your vault: links, notes, questions to explore. Feed it daily.'],
+  ['✅','Move every day','Add tasks that push goals forward and check them off on <b>Home</b>. Habits and Journal keep the engine running — both optional.'],
+  ['📎','Attach anything','Every window has a <b>Files</b> section at the bottom — PDFs, notes, screenshots live with that part of your life.'],
+  ['🗂️','Your layout, your rules','＋ opens windows, ✕ closes them (nothing is lost — data and files stay saved). 💾 backs up your data. 🎨 changes your world — try the live themes.'],
+];
+function tutorial(i=0){
+  if(i>=TUT.length){
+    state.tutorialDone = true; save(); closeModal(); burst(70); toast('You are ready. Build. 🚀'); return;
+  }
+  const [e,t,d] = TUT[i];
+  modal(`
+    <div style="text-align:center;padding:6px 2px">
+      <div style="font-size:46px">${e}</div>
+      <h3 style="margin:10px 0 8px">${t}</h3>
+      <div class="msub" style="font-size:14px;line-height:1.65">${d}</div>
+      <div style="display:flex;gap:6px;justify-content:center;margin:18px 0 4px">
+        ${TUT.map((_,j)=>`<span style="width:8px;height:8px;border-radius:50%;background:${j===i?'var(--accent)':'var(--border)'}"></span>`).join('')}
+      </div>
+      <div class="actions" style="justify-content:center">
+        <button class="btn ghost" onclick="state.tutorialDone=true;save();closeModal()">Skip</button>
+        <button class="btn" onclick="tutorial(${i+1})">${i===TUT.length-1?'Start building 🚀':'Next →'}</button>
+      </div>
+    </div>`,'ob');
+}
+
+/* ================= VISION BOARD ================= */
+function renderVision(){
+  $('#view').innerHTML = `
+    <div class="view-head"><h2>🖼️ <span class="grad-text">Vision Board</span></h2>
+      <div class="sub">See it every day until it becomes normal to you. Then go get it.</div></div>
+    <div class="card" style="margin-bottom:18px">
+      <strong>Add to your board</strong>
+      <div class="inline-add">
+        <input type="text" id="v-url" placeholder="Paste an image link (right-click any image → Copy image address)">
+        <button class="btn" onclick="addVisionUrl()">Add</button>
+      </div>
+      <div style="display:flex;gap:9px;margin-top:10px;align-items:center;flex-wrap:wrap">
+        <button class="btn ghost sm" onclick="$('#v-file').click()">⬆️ Upload a photo</button>
+        <span style="font-size:12px;color:var(--muted)">Photos are compressed and stored privately in your browser.</span>
+        <input type="file" id="v-file" accept="image/*" style="display:none" onchange="addVisionFile(this)">
+      </div>
+    </div>
+    ${state.vision.length?`
+    <div class="vgrid">
+      ${state.vision.map(v=>`
+        <div class="vcard">
+          <img src="${esc(v.src)}" alt="" onerror="this.style.display='none'">
+          <button class="vx" onclick="delVision('${v.id}')">✕</button>
+          ${v.caption?`<div class="cap">${esc(v.caption)}</div>`:''}
+        </div>`).join('')}
+    </div>`
+    :`<div class="card empty"><div class="big-e">🖼️</div>Empty board, unlimited future.<br>Add images of the life you are building — the car, the body, the place, the people.</div>`}`;
+}
+function addVisionUrl(){
+  const url = $('#v-url').value.trim(); if(!url){ toast('Paste an image link first'); return; }
+  const caption = prompt('Caption (optional) — what does this mean to you?') || '';
+  state.vision.push({id:uid(), src:url, caption}); save(); render(); burst(18);
+}
+function addVisionFile(inp){
+  const f = inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const MAX = 900, k = Math.min(1, MAX/Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const caption = prompt('Caption (optional) — what does this mean to you?') || '';
+      state.vision.push({id:uid(), src:c.toDataURL('image/jpeg',.82), caption});
+      save(); render(); burst(18);
+    };
+    img.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
+function delVision(id){ state.vision = state.vision.filter(v=>v.id!==id); save(); render(); }
+
+/* ================= AI COACH (optional — bring your own AI) ================= */
+function coachContext(){
+  const g = allGoals().map(({a,g})=>`- [${a.name}] ${g.title} (${goalPct(g)}% done${g.deep&&g.deep.monitor?', deadline: '+g.deep.monitor.slice(0,80):''})`).join('\n');
+  const wins = state.wins.slice(-5).map(w=>`- ${w.text}`).join('\n');
+  const j = state.journal.slice(-2).map(e=>`${e.date}: ${e.text.slice(0,220)}`).join('\n');
+  return `You are a sharp, warm, no-nonsense life coach inside "${state.name||'the user'}"'s personal Life OS app. Be brief, concrete and motivating. Push them toward action. Never invent data.
+
+Their main goal: ${state.design.main||'(not set yet)'}
+Their ideal future (their words): ${(state.design.answers.ideal||'(not written yet)').slice(0,400)}
+The future they refuse (their words): ${(state.design.answers.avoid||'(not written yet)').slice(0,300)}
+Their goals:
+${g||'(none yet)'}
+Recent wins:
+${wins||'(none yet)'}
+Latest journal:
+${j||'(none yet)'}
+Open tasks right now: ${openTasks().length}. Habits done today: ${state.habits.filter(h=>h.days[today()]).length}/${state.habits.length}.
+Reply in the language the user writes in.`;
+}
+function renderCoach(){
+  const c = state.coach;
+  if(!c.provider){
+    $('#view').innerHTML = `
+      <div class="view-head"><h2>🤖 <span class="grad-text">AI Coach</span></h2>
+        <div class="sub">Connect your own AI — it reads your goals and coaches you. Nothing is sent anywhere except to the AI you choose.</div></div>
+      <div class="grid c2">
+        <div class="card lift">
+          <strong>☁️ Claude API</strong>
+          <div class="msub" style="color:var(--muted);font-size:12.5px;margin:5px 0 4px">Get a key at console.anthropic.com. Stored only in your browser.</div>
+          <label class="f">API key</label><input type="text" id="c-key" placeholder="sk-ant-…">
+          <label class="f">Model</label><input type="text" id="c-model1" value="claude-sonnet-5">
+          <div class="actions"><button class="btn" onclick="setCoach('claude')">Connect</button></div>
+        </div>
+        <div class="card lift">
+          <strong>💻 Local AI (Ollama) — free</strong>
+          <div class="msub" style="color:var(--muted);font-size:12.5px;margin:5px 0 4px">Runs on your own PC. Install from ollama.com, then run:<br><code style="font-size:11px">ollama pull llama3.1</code> and start with <code style="font-size:11px">OLLAMA_ORIGINS=* ollama serve</code></div>
+          <label class="f">Server URL</label><input type="text" id="c-url" value="${esc(c.url||'http://localhost:11434')}">
+          <label class="f">Model</label><input type="text" id="c-model2" value="llama3.1" placeholder="llama3.1">
+          <div class="actions"><button class="btn" onclick="setCoach('ollama')">Connect</button></div>
+        </div>
+      </div>`;
+    return;
+  }
+  $('#view').innerHTML = `
+    <div class="view-head" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">
+      <div><h2>🤖 <span class="grad-text">AI Coach</span></h2>
+        <div class="sub">${c.provider==='claude'?'Claude API':'Local AI'} · ${esc(c.model)} — it knows your goals.</div></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost sm" onclick="state.coach.msgs=[];save();render()">🧹 New chat</button>
+        <button class="btn ghost sm" onclick="state.coach.provider='';save();render()">⚙️ Change AI</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chat-box" id="chat">
+        ${c.msgs.length?c.msgs.map(m=>`<div class="msg ${m.role==='user'?'me':'ai'}">${esc(m.content)}</div>`).join('')
+          :`<div class="msg ai">Ready when you are, ${esc(state.name||'builder')}. Ask me to plan your day, review a goal, or call you out. 💪</div>`}
+      </div>
+      <div class="inline-add">
+        <input type="text" id="chat-in" placeholder="Talk to your coach…" onkeydown="if(event.key==='Enter'&&this.value.trim())sendCoach()">
+        <button class="btn" onclick="sendCoach()">Send</button>
+      </div>
+    </div>`;
+  const box = $('#chat'); box.scrollTop = box.scrollHeight;
+}
+function setCoach(p){
+  const c = state.coach; c.provider = p;
+  if(p==='claude'){
+    c.key = $('#c-key').value.trim(); c.model = $('#c-model1').value.trim()||'claude-sonnet-5';
+    if(!c.key){ c.provider=''; toast('Paste your API key first'); return; }
+  }else{
+    c.url = $('#c-url').value.trim()||'http://localhost:11434'; c.model = $('#c-model2').value.trim()||'llama3.1';
+  }
+  save(); render(); toast('Coach connected 🤖');
+}
+async function sendCoach(){
+  const inp = $('#chat-in'); const text = inp.value.trim(); if(!text) return;
+  const c = state.coach;
+  c.msgs.push({role:'user', content:text}); save();
+  render();
+  const box = $('#chat');
+  box.insertAdjacentHTML('beforeend','<div class="msg think" id="think">Coach is thinking…</div>');
+  box.scrollTop = box.scrollHeight;
+  try{
+    const hist = c.msgs.slice(-12);
+    let reply;
+    if(c.provider==='claude'){
+      const res = await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+        body:JSON.stringify({model:c.model, max_tokens:1024, system:coachContext(), messages:hist})
+      });
+      const data = await res.json();
+      if(data.error) throw new Error(data.error.message||'API error');
+      reply = data.content.map(b=>b.text||'').join('');
+    }else{
+      const res = await fetch(c.url.replace(/\/$/,'')+'/api/chat',{
+        method:'POST', headers:{'content-type':'application/json'},
+        body:JSON.stringify({model:c.model, stream:false, messages:[{role:'system',content:coachContext()},...hist]})
+      });
+      if(!res.ok) throw new Error('Ollama not reachable — is it running with OLLAMA_ORIGINS=* ?');
+      const data = await res.json();
+      reply = data.message.content;
+    }
+    c.msgs.push({role:'assistant', content:reply});
+  }catch(e){
+    c.msgs.push({role:'assistant', content:'⚠️ '+(e.message||'Could not reach the AI. Check your connection settings.')});
+  }
+  save(); render();
+}
+
+/* ================= ONBOARDING ================= */
+function onboarding(){
+  modal(`
+    <div class="hero">Build the <span class="grad-text">life you want</span> ✦</div>
+    <div class="msub">Your private space to design your life and move it forward — goals, habits, wins. Everything stays on your device.</div>
+    <label class="f">What's your name?</label><input type="text" id="ob-name" placeholder="Your name">
+    <label class="f">Pick your life areas (change anytime)</label>
+    <div class="ob-areas" id="ob-areas">
+      ${SUGGESTED.map((s,i)=>`<div class="ob-area ${i<3?'sel':''}" data-i="${i}" onclick="this.classList.toggle('sel')">${s.emoji} ${s.name}</div>`).join('')}
+    </div>
+    <label class="f">Pick your windows — open only what serves you (add or close anytime)</label>
+    <div class="ob-areas" id="ob-mods">
+      ${['design','vision','journal','habits','coach'].map(m=>`
+        <div class="ob-area ${['design','vision','journal'].includes(m)?'sel':''}" data-m="${m}" onclick="this.classList.toggle('sel')">${MODULES[m].e} ${MODULES[m].n}</div>`).join('')}
+    </div>
+    <div class="actions"><button class="btn" style="width:100%;justify-content:center;padding:13px" onclick="finishOb()">🚀 Start building my life</button></div>`,'ob');
+  $('#ob-name').focus();
+}
+function finishOb(){
+  state.name = $('#ob-name').value.trim() || 'builder';
+  document.querySelectorAll('#ob-areas .sel').forEach(el=>{
+    const s = SUGGESTED[+el.dataset.i];
+    state.areas.push({id:uid(), name:s.name, emoji:s.emoji, color:s.color, vision:'', goals:[], tasks:[]});
+  });
+  if(!state.areas.length){
+    const s = SUGGESTED[0];
+    state.areas.push({id:uid(), name:s.name, emoji:s.emoji, color:s.color, vision:'', goals:[], tasks:[]});
+  }
+  const mods = [...document.querySelectorAll('#ob-mods .sel')].map(el=>el.dataset.m);
+  state.tabs = ['research','home', ...(mods.includes('design')?['design']:[]), ...state.areas.map(a=>'area:'+a.id), ...mods.filter(m=>m!=='design')];
+  state.onboarded = true; save(); closeModal(); render(); burst(90);
+  tutorial(0);
+}
+
+/* ================= CONFETTI ================= */
+const cvs = $('#confetti');
+let ctx = null; try{ ctx = cvs.getContext('2d'); }catch(e){}
+let parts = [], animOn = false;
+function sizeCvs(){ cvs.width=innerWidth; cvs.height=innerHeight; }
+addEventListener('resize', sizeCvs); sizeCvs();
+function burst(n){
+  if(!ctx) return;
+  const cols = ['#ff6b35','#f7418f','#0ea5e9','#16a34a','#eab308','#a855f7','#22d3ee'];
+  for(let i=0;i<n;i++){
+    parts.push({
+      x:innerWidth/2+(Math.random()-.5)*220, y:innerHeight*0.35,
+      vx:(Math.random()-.5)*11, vy:-Math.random()*11-3,
+      s:Math.random()*7+4, c:cols[Math.floor(Math.random()*cols.length)],
+      r:Math.random()*Math.PI, vr:(Math.random()-.5)*.28, life:1
+    });
+  }
+  if(!animOn){ animOn=true; tick(); }
+}
+function tick(){
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+  parts.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.vy+=.26; p.r+=p.vr; p.life-=.008;
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r);
+    ctx.globalAlpha=Math.max(p.life,0); ctx.fillStyle=p.c;
+    ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62); ctx.restore();
+  });
+  parts = parts.filter(p=>p.life>0 && p.y<cvs.height+40);
+  if(parts.length) requestAnimationFrame(tick); else { animOn=false; ctx.clearRect(0,0,cvs.width,cvs.height); }
+}
+
+/* ================= INIT ================= */
+function init(){
+  document.body.dataset.theme = state.theme;
+  render();
+  startFX();
+  if(!state.onboarded) onboarding();
+  else if(!state.tutorialDone) tutorial(0);
+}
+init();
+/* Life OS v1.0 — built with Claude */
+</script>
+</body>
+</html>
